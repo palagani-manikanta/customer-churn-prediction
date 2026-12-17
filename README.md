@@ -15,9 +15,21 @@ Built a machine learning model to predict telecom customer churn using customer 
 - Logistic Regression
 - Random Forest Classifier
 
+## How to run
+1. Download `WA_Fn-UseC_-Telco-Customer-Churn.csv` from the Kaggle "Telco Customer Churn" dataset and put it next to the notebook.
+2. `pip install -r requirements.txt`
+3. Open `customer_churn_prediction.ipynb` and run all cells.
+
 ## Results
-- Logistic Regression Accuracy: 78%
-- Balanced Random Forest Recall Improved
+7,043 customers (7,032 after dropping rows with missing TotalCharges), 26.6% churn. 80/20 split, `random_state=42`, 1,407 test customers.
+
+| Model | Accuracy | Churn recall | Churn precision |
+|---|---|---|---|
+| Logistic Regression | 0.79 | 0.51 | 0.62 |
+| Random Forest | 0.79 | 0.49 | 0.65 |
+| Random Forest, class-weighted | 0.75 | 0.74 | 0.51 |
+
+The class-weighted Random Forest catches far more churners (74% vs 49%) at the cost of more false alarms, which is usually the better trade for a retention team.
 
 ## Key Insights
 - Month-to-month customers churn more frequently

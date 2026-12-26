@@ -31,6 +31,16 @@ Built a machine learning model to predict telecom customer churn using customer 
 
 The class-weighted Random Forest catches far more churners (74% vs 49%) at the cost of more false alarms, which is usually the better trade for a retention team.
 
+## Tests
+The cleaning steps from the notebook also live in `churn_data.py` (`clean`, `build_features`, `load`), so they can be tested without the Kaggle file. The tests use a small made-up sample.
+
+```
+pip install pandas pytest
+pytest -q
+```
+
+GitHub Actions runs the same tests on every push (`.github/workflows/tests.yml`).
+
 ## Key Insights
 - Month-to-month customers churn more frequently
 - Long-term contracts reduce churn

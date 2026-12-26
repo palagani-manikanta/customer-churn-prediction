@@ -50,7 +50,7 @@ GitHub Actions runs the same tests on every push (`.github/workflows/tests.yml`)
 ## Key Insights
 - Month-to-month customers churn more frequently
 - Long-term contracts reduce churn
-- Fiber optic users showed higher churn risk
+- Fiber optic users churned more: 41.9% vs 19.0% for DSL and 7.4% with no internet service
 
 ## Future Improvements
 - XGBoost

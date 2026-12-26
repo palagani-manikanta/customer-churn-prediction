@@ -1,0 +1,4 @@
+# Dataset (download from Kaggle, see README)
+WA_Fn-UseC_-Telco-Customer-Churn.csv
+.ipynb_checkpoints/
+__pycache__/

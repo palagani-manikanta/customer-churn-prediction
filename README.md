@@ -24,6 +24,7 @@ Or, without Jupyter, train all three models and print their scores:
 
 ```
 python train.py WA_Fn-UseC_-Telco-Customer-Churn.csv
+python train.py WA_Fn-UseC_-Telco-Customer-Churn.csv --cv 5   # adds 5-fold cross-validation
 ```
 
 ## Results
@@ -36,6 +37,17 @@ python train.py WA_Fn-UseC_-Telco-Customer-Churn.csv
 | Random Forest, class-weighted | 0.75 | 0.74 | 0.51 | 0.83 |
 
 The class-weighted Random Forest catches far more churners (74% vs 49%) at the cost of more false alarms, which is usually the better trade for a retention team. ROC-AUC is about the same for all three models, so class weighting mostly moves the decision threshold rather than ranking customers better.
+
+### Cross-validation
+One split can be lucky or unlucky, so `python train.py <csv> --cv 5` also runs stratified 5-fold cross-validation (`shuffle=True`, `random_state=42`) on all 7,032 customers. Mean ± std across the 5 folds:
+
+| Model | Accuracy | Churn recall | Churn precision | ROC-AUC |
+|---|---|---|---|---|
+| Logistic Regression | 0.805 ± 0.005 | 0.546 ± 0.008 | 0.661 ± 0.014 | 0.844 ± 0.002 |
+| Random Forest | 0.805 ± 0.008 | 0.515 ± 0.011 | 0.676 ± 0.021 | 0.843 ± 0.004 |
+| Random Forest, class-weighted | 0.764 ± 0.007 | 0.765 ± 0.011 | 0.539 ± 0.010 | 0.845 ± 0.005 |
+
+The CV scores are a little higher than the single-split table, so that test split is slightly harder than average. The ranking of the models and the recall vs precision trade-off stay the same, and the small standard deviations show the conclusions do not depend on the split.
 
 ## Tests
 The cleaning steps from the notebook also live in `churn_data.py` (`clean`, `build_features`, `load`), so they can be tested without the Kaggle file. The tests use a small made-up sample.

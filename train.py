@@ -2,6 +2,7 @@
 
 Usage:
     python train.py WA_Fn-UseC_-Telco-Customer-Churn.csv
+    python train.py WA_Fn-UseC_-Telco-Customer-Churn.csv --cv 5
 
 Uses the same split and settings as customer_churn_prediction.ipynb, so the
 numbers should match the README table.
@@ -11,7 +12,7 @@ import argparse
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import accuracy_score, precision_score, recall_score, roc_auc_score
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import StratifiedKFold, cross_validate, train_test_split
 
 from churn_data import load
 
@@ -52,9 +53,32 @@ def evaluate(X, y, test_size=0.2):
     return rows
 
 
+def cross_validate_models(X, y, folds=5):
+    """Stratified k-fold CV for every model. Returns mean and std per metric.
+
+    One 80/20 split can be lucky or unlucky. The spread across folds shows
+    how much the scores move when the test customers change.
+    """
+    cv = StratifiedKFold(n_splits=folds, shuffle=True, random_state=SEED)
+    metrics = ("accuracy", "recall", "precision", "roc_auc")
+    rows = []
+    for name, model in make_models().items():
+        scores = cross_validate(model, X, y, cv=cv, scoring=metrics)
+        row = {"model": name}
+        for m in metrics:
+            vals = scores[f"test_{m}"]
+            row[m] = vals.mean()
+            row[f"{m}_std"] = vals.std()
+        rows.append(row)
+    return rows
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("csv", help="path to the Kaggle Telco churn CSV")
+    parser.add_argument(
+        "--cv", type=int, metavar="K", help="also run stratified K-fold cross-validation"
+    )
     args = parser.parse_args()
 
     X, y = load(args.csv)
@@ -65,6 +89,15 @@ def main():
             f"{r['model']:32} {r['accuracy']:6.3f} {r['recall']:7.3f} "
             f"{r['precision']:6.3f} {r['roc_auc']:6.3f}"
         )
+
+    if args.cv:
+        print(f"\n{args.cv}-fold stratified CV, mean +/- std across folds")
+        for r in cross_validate_models(X, y, folds=args.cv):
+            cells = " ".join(
+                f"{m}={r[m]:.3f}+/-{r[m + '_std']:.3f}"
+                for m in ("accuracy", "recall", "precision", "roc_auc")
+            )
+            print(f"{r['model']:32} {cells}")
 
 
 if __name__ == "__main__":

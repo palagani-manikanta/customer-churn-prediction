@@ -49,6 +49,19 @@ One split can be lucky or unlucky, so `python train.py <csv> --cv 5` also runs s
 
 The CV scores are a little higher than the single-split table, so that test split is slightly harder than average. The ranking of the models and the recall vs precision trade-off stay the same, and the small standard deviations show the conclusions do not depend on the split.
 
+### Choosing the decision threshold
+Every model flags a customer as churn when its predicted probability is at least 0.5. A retention team may instead want a fixed recall, for example "catch at least 75% of churners". `python train.py <csv> --target-recall 0.75` picks, for each model, the highest threshold that still reaches that recall.
+
+The threshold is chosen only from out-of-fold predictions on the 5,625 training customers (stratified 5-fold, `random_state=42`). The 1,407 test customers are never used to choose it. Scores on the same test split as the first table:
+
+| Model | Threshold | Accuracy | Churn recall | Churn precision |
+|---|---|---|---|---|
+| Logistic Regression | 0.307 | 0.758 | 0.746 | 0.532 |
+| Random Forest | 0.315 | 0.750 | 0.735 | 0.521 |
+| Random Forest, class-weighted | 0.511 | 0.746 | 0.722 | 0.515 |
+
+Plain Logistic Regression with a lower threshold now does as well as the class-weighted Random Forest (recall 0.746 vs 0.735 at 0.5). This supports the point above: class weighting mostly moves the threshold. Moving the threshold directly is simpler and lets the team pick the recall they need.
+
 ## Tests
 The cleaning steps from the notebook also live in `churn_data.py` (`clean`, `build_features`, `load`), so they can be tested without the Kaggle file. The tests use a small made-up sample.
 
